@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A standalone community-space platform with browser-side persistence and moderation controls.">
+  <meta name="theme-color" content="#16172b">
+  <title>Relay — Community spaces</title>
+  <link rel="stylesheet" href="./styles.css?v=full-20260811">
+</head>
+<body>
+  <noscript><div class="noscript">Relay needs JavaScript enabled to manage local spaces and messages.</div></noscript>
+  <div id="app" class="app-shell">
+    <aside class="rail" aria-label="Primary navigation">
+      <a class="logo" href="#home" data-route="home"><span class="logo-mark">R</span><span>re<span>lay</span></span></a>
+      <nav class="primary-nav">
+        <button class="nav-link active" data-route="home"><span>⌂</span> Home</button>
+        <button class="nav-link" data-route="discover"><span>⌕</span> Discover</button>
+        <button class="nav-link" data-route="messages"><span>✉</span> Inbox <i id="inboxCount">0</i></button>
+        <button class="nav-link" data-route="moderation"><span>◈</span> Moderation</button>
+      </nav>
+      <section class="rail-section">
+        <div class="section-label"><span>Your spaces</span><button id="quickCreate" title="Create a space">+</button></div>
+        <div id="railSpaces" class="rail-spaces"></div>
+      </section>
+      <button class="account-card" id="accountMenu" aria-label="Open account menu"><span id="accountAvatar" class="avatar"></span><span><b id="accountName"></b><small id="accountRole"></small></span><em>•••</em></button>
+    </aside>
+
+    <main class="workspace">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="Toggle navigation">☰</button>
+        <p id="crumb" class="crumb">Home</p>
+        <div class="top-actions"><button class="quiet-btn" id="helpBtn">How it works</button><button class="icon-btn" id="openSettings" aria-label="Settings">⚙</button></div>
+      </header>
+
+      <section id="homePage" class="page active" aria-labelledby="homeHeading">
+        <div class="hero">
+          <div><p class="kicker">YOUR COMMUNITY, YOUR RULES</p><h1 id="homeHeading">A place to gather without losing control.</h1><p class="subtitle">Find people, build a space, and keep conversations respectful with clear browser-side tools.</p></div>
+          <div class="hero-actions"><button class="button secondary" data-route="discover">Find spaces</button><button class="button primary" data-route="create">Create a space <span>→</span></button></div>
+        </div>
+        <div class="metrics" id="metrics"></div>
+        <div class="section-head"><div><p class="kicker">YOUR SPACES</p><h2>Continue the conversation</h2></div><button class="text-btn" data-route="discover">Discover spaces <span>→</span></button></div>
+        <div id="homeSpaces" class="home-spaces"></div>
+        <section class="notice-band"><span>◈</span><div><b>Local protection is active.</b><p>Messages use the supplied word list, with room tags, a spam wall, and escalation records stored in this browser.</p></div><button class="text-btn pale" data-route="moderation">Open moderation <span>→</span></button></section>
+      </section>
+
+      <section id="discoverPage" class="page" aria-labelledby="discoverHeading">
+        <div class="page-head"><div><p class="kicker">DISCOVER</p><h1 id="discoverHeading">Find a space that fits.</h1><p class="subtitle">Join public communities, request access to private spaces, or enter a shared key.</p></div><button class="button primary" data-route="create">Create a space <span>→</span></button></div>
+        <div class="toolbar"><label class="search"><span>⌕</span><input id="discoverSearch" type="search" placeholder="Search names, interests, or topics" autocomplete="off"></label><div class="filter-group" role="group" aria-label="Space filters"><button class="filter active" data-filter="all">All</button><button class="filter" data-filter="public">Public</button><button class="filter" data-filter="private">Private</button><button class="filter" data-filter="friends">Friends only</button><button class="filter" data-filter="adult">18+</button></div></div>
+        <p id="discoverResults" class="results-count"></p><div id="discoverList" class="discover-list"></div>
+      </section>
+
+      <section id="createPage" class="page" aria-labelledby="createHeading">
+        <div class="split-layout"><article class="create-intro"><p class="kicker">CREATE A SPACE</p><h1 id="createHeading">Start a room that feels intentional.</h1><p class="subtitle">Access rules, content rating, and conversation settings are chosen before your first member arrives.</p><div class="create-steps"><p><span>1</span> Name it clearly.</p><p><span>2</span> Decide who can enter.</p><p><span>3</span> Make the rules visible.</p></div></article>
+          <form id="createForm" class="form-card">
+            <div class="form-title"><span class="form-glyph">+</span><div><h2>Space details</h2><p>These details can be updated after creation.</p></div></div>
+            <label>Space name<input id="spaceName" maxlength="36" required placeholder="e.g. Sunday Sketch Circle"></label>
+            <label>Short description<textarea id="spaceDescription" maxlength="160" required placeholder="What is this space for?"></textarea></label>
+            <label>Topic<input id="spaceTopic" maxlength="28" required placeholder="e.g. Illustration"></label>
+            <fieldset><legend>Access</legend><div class="choice-grid"><label class="choice selected"><input type="radio" name="spaceAccess" value="public" checked><span class="radio"></span><b>Public</b><small>Anyone can join</small></label><label class="choice"><input type="radio" name="spaceAccess" value="private"><span class="radio"></span><b>Private</b><small>Requests need approval</small></label><label class="choice"><input type="radio" name="spaceAccess" value="friends"><span class="radio"></span><b>Friends only</b><small>Use a shared key</small></label></div></fieldset>
+            <label id="joinKeyField" class="hidden">Join key<input id="spaceJoinKey" maxlength="32" placeholder="Set a key for members"></label>
+            <label class="switch-line"><input id="spaceAdult" type="checkbox"><span class="switch"></span><span><b>Mark as 18+</b><small>Under-18 accounts cannot enter.</small></span></label>
+            <label>Community rule<input id="spaceRule" maxlength="140" placeholder="e.g. Be constructive and respect the artists."></label>
+            <button class="button primary wide" type="submit">Create space <span>→</span></button>
+          </form>
+        </div>
+      </section>
+
+      <section id="spacePage" class="page" aria-labelledby="spaceHeading">
+        <div id="spaceUnavailable" class="unavailable hidden"><span>!</span><h2>This space is temporarily prohibited.</h2><p>It is unavailable for messaging and joining while a site administrator reviews it.</p></div>
+        <div id="spaceContent">
+          <div class="space-banner" id="spaceBanner"><div><p id="spaceAccessBadge" class="badge"></p><h1 id="spaceHeading"></h1><p id="spaceDescriptionText" class="subtitle"></p><p id="spaceMeta" class="space-meta"></p></div><div id="spaceActions" class="space-actions"></div></div>
+          <div class="space-body"><aside class="channel-list"><div class="channel-label">CHANNELS <button id="addChannel" title="Add channel">+</button></div><div id="channelList"></div><div class="server-rule"><b>Community rule</b><p id="spaceRuleText"></p></div><button id="openManageSpace" class="manage-space">Manage space</button></aside>
+            <section class="chat-panel"><header class="chat-head"><div><p id="chatChannelName"># general</p><span id="chatPolicy"></span></div><button class="quiet-btn" id="memberButton">Members</button></header><div id="chatFeed" class="chat-feed" aria-live="polite"></div><form id="chatForm" class="composer"><label class="sr-only" for="chatInput">Message</label><input id="chatInput" maxlength="500" autocomplete="off" placeholder="Message #general"><button type="submit" class="send-btn" aria-label="Send message">↑</button></form><p id="chatStatus" class="chat-status"></p></section>
+          </div>
+        </div>
+      </section>
+
+      <section id="messagesPage" class="page" aria-labelledby="messagesHeading">
+        <div class="page-head"><div><p class="kicker">INBOX</p><h1 id="messagesHeading">Requests, notices, and direct messages.</h1><p class="subtitle">Select a thread to read it or start a local direct-message conversation.</p></div><button id="markRead" class="button secondary">Mark all read</button></div>
+        <div class="inbox-layout"><div id="inboxList" class="inbox-list"></div><section class="dm-card"><p class="kicker">DIRECT MESSAGE</p><h2>Send a private note</h2><p>Direct messages use a lighter content filter, while bullying and sensitive adult language remain protected.</p><form id="dmForm"><label>Recipient<select id="dmRecipient"></select></label><label>Message<textarea id="dmInput" maxlength="500" placeholder="Write a message"></textarea></label><button class="button primary wide" type="submit">Send direct message</button></form></section></div>
+      </section>
+
+      <section id="moderationPage" class="page" aria-labelledby="moderationHeading">
+        <div class="page-head"><div><p class="kicker">MODERATION CENTER</p><h1 id="moderationHeading">See what the system has recorded.</h1><p class="subtitle">Tags are counted per user and per space. At 15 tags, the escalation ladder begins. The owner account stays visible and filtered, but cannot be locked or banned.</p></div><button id="resetData" class="button danger">Reset local data</button></div>
+        <div class="mod-summary" id="moderationSummary"></div>
+        <div class="mod-grid"><section class="panel"><div class="panel-head"><div><p class="kicker">ACTIVITY LOG</p><h2>Recent moderation events</h2></div><button id="clearEvents" class="text-btn">Clear log</button></div><div id="eventLog" class="event-log"></div></section><section class="panel"><p class="kicker">SITE ADMIN</p><h2>Space status</h2><p class="panel-copy">Only the site administrator can prohibit a space. This disables joining and chatting for all local users.</p><label class="select-label">Select a space<select id="prohibitSelect"></select></label><button id="toggleProhibit" class="button secondary wide">Toggle prohibited status</button><hr><p class="kicker">POLICY</p><div class="policy-list"><p><span>01</span> Tag matching public messages.</p><p><span>02</span> Warn at 15 tags in a space.</p><p><span>03</span> Lock at escalating thresholds.</p><p><span>04</span> Delete after repeated escalation.</p></div></section></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="modalLayer" class="modal-layer" aria-hidden="true"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button id="closeModal" class="modal-close" aria-label="Close">×</button><div id="modalBody"></div></section></div>
+  <div id="toastLayer" class="toast-layer" aria-live="polite"></div>
+  <script src="./script.js?v=full-20260811"></script>
+</body>
+</html>
